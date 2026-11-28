@@ -3,7 +3,13 @@ name = "email-list-precheck"
 version = "0.1.0"
 description = "Pre-check a CSV of email addresses before paid verification: syntax, role accounts, duplicates, free providers and MX records over DNS-over-HTTPS"
 license = { text = "MIT" }
+readme = "README.md"
+authors = [{ name = "Jainendra Ojha" }]
 requires-python = ">=3.8"
 
 [project.scripts]
 email-list-precheck = "email_list_precheck.__main__:main"
+
+[project.urls]
+Homepage = "https://www.onegtmlab.dev/tool-directory/verification"
+Source = "https://github.com/jaizendra-netizen/email-list-precheck"
