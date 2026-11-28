@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>email-list-precheck | OneGTMLab</title>
+<meta name="description" content="Free pre-checks for a CSV of email addresses before paid verification: syntax, duplicates, role accounts and MX records over DNS-over-HTTPS (Python, no dependencies).">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">email-list-precheck</h1>
+<p dir="auto">Free pre-checks for a CSV of email addresses, run <strong>before</strong> you pay an email verification API to look at them.<br>
+It drops malformed and duplicate addresses and domains that publish no MX record, and flags role accounts<br>
+(<code class="notranslate">info@</code>, <code class="notranslate">sales@</code>) and free providers for review. Python 3.8+, standard library only. MX records are read over DNS-over-HTTPS.</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">python -m email_list_precheck leads.csv --out leads_prechecked.csv
+python -m email_list_precheck leads.csv --field work_email --no-dns   <span class="pl-c"><span class="pl-c">#</span> offline, syntax/duplicates/role only</span>
+python -m email_list_precheck leads.csv --json</pre></div>
+<p dir="auto">Each row gets three new columns: <code class="notranslate">precheck_status</code> (<code class="notranslate">keep</code>, <code class="notranslate">review</code> or <code class="notranslate">drop</code>), <code class="notranslate">precheck_flags</code> and <code class="notranslate">precheck_detail</code>.<br>
+Exit code is 1 when at least one row was dropped.</p>
+<h2 dir="auto">Example (live run, 27 Nov 2026)</h2>
+<p dir="auto">Input: <code class="notranslate">someone@google.com</code>, <code class="notranslate">info@cloudflare.com</code>, <code class="notranslate">x@gmail.com</code>, a repeat of the first row, <code class="notranslate">oops@nonexistent-zz-qq-1234.com</code>, <code class="notranslate">bad@@x</code>.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>email</th>
+<th>precheck_status</th>
+<th>detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mailto:someone@google.com">someone@google.com</a></td>
+<td>keep</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="mailto:info@cloudflare.com">info@cloudflare.com</a></td>
+<td>review</td>
+<td>flags: role</td>
+</tr>
+<tr>
+<td><a href="mailto:x@gmail.com">x@gmail.com</a></td>
+<td>review</td>
+<td>flags: free_provider</td>
+</tr>
+<tr>
+<td><a href="mailto:someone@google.com">someone@google.com</a></td>
+<td>drop</td>
+<td>duplicate of row 2</td>
+</tr>
+<tr>
+<td><a href="mailto:oops@nonexistent-zz-qq-1234.com">oops@nonexistent-zz-qq-1234.com</a></td>
+<td>drop</td>
+<td>domain has no MX record (nxdomain)</td>
+</tr>
+<tr>
+<td>bad@<a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/x/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/x">@x</a></td>
+<td>drop</td>
+<td>syntax: does not look like local@domain</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">What this does not do</h2>
+<p dir="auto">It cannot tell you whether a mailbox exists: that needs an SMTP-level check by a verification service. What it removes<br>
+is the part of a list that no service should be paid to look at, so the paid step sees fewer rows.<br>
+When you reach that step, the OneGTMLab directory reviews four email verification APIs (Bouncer, MillionVerifier, NeverBounce<br>
+and ZeroBounce) with their cost per call, plans, rate limits, keys and MCP support, each read from the vendor's own pages:<br>
+<a href="https://www.onegtmlab.dev/tool-directory/verification">Email verification APIs</a>.</p>
+<p dir="auto">Background reading from the glossary: <a href="https://www.onegtmlab.dev/glossary/email-verification">email verification</a>,<br>
+<a href="https://www.onegtmlab.dev/glossary/email-bounce">email bounce</a> and <a href="https://www.onegtmlab.dev/glossary/mx-record">MX record</a>.</p>
+<h2 dir="auto">Test</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">python -m unittest discover -s tests -v   <span class="pl-c"><span class="pl-c">#</span> fake resolver, no network</span></pre></div>
+<h2 dir="auto">Licence</h2>
+<p dir="auto">MIT. Made by <a href="https://www.onegtmlab.dev">OneGTMLab</a>, GTM engineering for B2B teams.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/email-list-precheck">github.com/jaizendra-netizen/email-list-precheck</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>

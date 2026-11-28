@@ -1,0 +1,10 @@
+{
+  "name": "email-list-precheck",
+  "description": "Free pre-checks for a CSV of email addresses before paid verification: syntax, duplicates, role accounts and MX records over DNS-over-HTTPS (Python, no dependencies).",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
